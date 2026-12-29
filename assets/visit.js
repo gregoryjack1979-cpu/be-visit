@@ -122,7 +122,8 @@
       (svc.scope ? '<p class="custom-scope">' + esc(svc.scope) + '</p>' : '') +
       '<button type="button" class="details-jump link-button" data-jump>' + jumpText + '</button></header>';
 
-    if (day1) {
+    // Jack (30 Dec): show the service's concept photo on every page, not only Day 1.
+    {
       html += '<figure class="project-transformation"><div class="transformation-labels" aria-hidden="true"><span>Before</span><span>After · A fresh, modern look</span></div>' +
         '<img src="' + esc(svc.image) + '" alt="' + esc(svc.imageAlt) + '" width="1200" height="800" fetchpriority="high">' +
         '<figcaption>' + esc(svc.conceptNote) + 'Illustrative design concept · Not a completed customer project.</figcaption></figure>';
