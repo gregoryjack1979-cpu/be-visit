@@ -239,7 +239,9 @@
     if (busy) return;
     var m = MESSAGES[action];
     setBusy(true, { action: buttonAction, text: m.busy });
-    var call = preview ? previewAction(action) : api('/' + action, { revision: state.revision });
+    var body = { revision: state.revision };
+    if (action === 'cancel') body.confirm = true; // the portal requires an explicit second confirmation
+    var call = preview ? previewAction(action) : api('/' + action, body);
     call.then(function (r) {
       if (r.status === 200) {
         var d = r.data && typeof r.data === 'object' ? r.data : {};
