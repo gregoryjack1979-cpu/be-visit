@@ -167,7 +167,10 @@
 
     if (pending) {
       html += '<div class="confirmation-note"><p class="confirmation-heading">Let ' + esc(rep) + ' know you’ll be there.</p><p class="confirmation-help">Review your visit details, then tap Confirm my appointment to secure your time.</p></div>' +
-        '<div class="appointment-actions"><button type="button" class="primary" data-action="confirm">Confirm my appointment</button></div>' +
+        // Jack (30 Dec): Day 1 offers all three choices; confirm stays first.
+        '<div class="appointment-actions"><button type="button" class="primary" data-action="confirm">Confirm my appointment</button>' +
+        '<button type="button" class="secondary" data-action="reschedule">Pick another time</button>' +
+        '<button type="button" class="danger" data-action="cancel">Please cancel my appointment</button></div>' +
         '<p class="action-message" id="appointment-feedback" role="status" hidden></p>' +
         '<p class="details-footnote">Your confirmation is complete after you tap the button and see the confirmation message.</p>';
     } else if (confirmed) {
