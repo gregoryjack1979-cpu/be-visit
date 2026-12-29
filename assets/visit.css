@@ -16,3 +16,5 @@
 .footer-contact a{color:#fff;margin:0}
 .noscript{text-align:center;padding:20px}
 @media(max-width:650px){.preview-links{columns:1}}
+.crest-logo{display:block;width:52px;height:52px;border-radius:10px;object-fit:cover;border:1px solid #c9ad71;flex-shrink:0}
+@media(max-width:640px){.crest-logo{width:46px;height:46px}}

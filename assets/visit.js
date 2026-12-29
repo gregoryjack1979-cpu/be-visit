@@ -108,7 +108,6 @@
     var confirmed = s.status === 'confirmed';
     var headline = fill(st.headline[s.service], rep);
     var price = s.price || svc.price;
-    var jumpText = pending ? 'Confirm your appointment' : 'View your appointment';
     var presenter = C.videoPresenter;
 
     document.title = svc.label + ' | Your appointment | Bathroom Excellence';
@@ -120,7 +119,7 @@
       '<h1>' + (s.first ? esc(s.first) + ', ' + esc(lowerFirst(headline)) : esc(headline)) + '</h1>' +
       '<p>' + esc(fill(st.body[s.service], rep)) + '</p>' +
       (svc.scope ? '<p class="custom-scope">' + esc(svc.scope) + '</p>' : '') +
-      '<button type="button" class="details-jump link-button" data-jump>' + jumpText + '</button></header>';
+      '</header>';
 
     // Jack (30 Dec): show the service's concept photo on every page, not only Day 1.
     {
@@ -145,8 +144,7 @@
         (isMp4
           ? '<video controls playsinline preload="metadata"' + (poster ? ' poster="' + esc(poster) + '"' : '') + ' aria-label="' + esc(presenter) + '’s welcome and pricing video"><source src="' + esc(src) + '" type="video/mp4">Your browser cannot play this video.</video>'
           : '<p><a class="primary" href="' + esc(s.video) + '" target="_blank" rel="noopener">Watch ' + esc(presenter) + '’s welcome video</a></p>') +
-        '<p class="video-fallback"><a href="' + esc(C.videoPageUrl) + '" target="_blank" rel="noopener">Open ' + esc(presenter) + '’s welcome video</a></p>' +
-        '<p><button type="button" class="details-jump link-button" data-jump>' + (pending ? 'Continue to confirm your appointment' : 'View your appointment') + '</button></p></section>';
+        '<p class="video-fallback"><a href="' + esc(C.videoPageUrl) + '" target="_blank" rel="noopener">Open ' + esc(presenter) + '’s welcome video</a></p></section>';
     }
 
     html += '<aside class="fun-fact"><p class="eyebrow">TODAY’S LITTLE FUN FACT</p><p>' + esc(st.fact) + '</p>' +
@@ -258,12 +256,6 @@
 
   /* ---------- clicks ---------- */
   app.addEventListener('click', function (e) {
-    var jump = e.target.closest('[data-jump]');
-    if (jump) {
-      var target = document.getElementById('visit-details');
-      if (target) { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); target.focus({ preventScroll: true }); }
-      return;
-    }
     var b = e.target.closest('[data-action]');
     if (!b || b.disabled) return;
     if (b.dataset.action === 'confirm') act('confirm', 'confirm');
