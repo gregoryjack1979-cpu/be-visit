@@ -160,7 +160,7 @@
     var title = C.repTitles && C.repTitles[rep] ? ' · ' + C.repTitles[rep] : '';
     var place = s.address || s.city ? esc(s.address) + (s.address && s.city ? '<br>' : '') + esc(s.city) : '';
     html += '<section class="appointment-details" id="visit-details" tabindex="-1"><div class="details-top"><div><p class="eyebrow">YOUR VISIT WITH ' + esc(rep.toUpperCase()) + '</p><h2>Your appointment</h2></div>' +
-      '<span class="status" id="booking-status">' + statusText + (preview ? ' · preview' : '') + '</span></div>' +
+      '<span class="status" id="booking-status">' + statusText + '</span></div>' +
       '<dl class="detail-list"><div><dt>Date</dt><dd>' + esc(t.date) + '</dd></div><div><dt>Time</dt><dd>' + esc(t.time) + '</dd></div>' +
       (place ? '<div><dt>Location</dt><dd>' + place + '</dd></div>' : '') +
       '<div><dt>Project</dt><dd>' + esc(svc.label) + '</dd></div><div><dt>Meeting with</dt><dd>' + esc(Rep) + esc(title) + '</dd></div></dl>';
@@ -283,7 +283,6 @@
     var raw = decodeURIComponent((location.hash || '').slice(1));
     var parts = raw.split('/');
     preview = C.allowPreview && parts[0] === 'preview';
-    document.getElementById('preview-notice').hidden = !preview;
     if (preview) {
       if (!T.services[parts[1]] || (parts[2] && STAGES.indexOf(parts[2]) < 0)) return previewIndex();
       state = previewState(parts);
