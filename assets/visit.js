@@ -115,7 +115,10 @@
     app.className = 'reminder-page stage-' + s.stage;
 
     var html = '';
-    html += '<header class="reminder-hero"><p class="eyebrow">' + esc(st.eyebrow) + '</p>' +
+    html += '<header class="reminder-hero">' +
+      // Jack (30 Dec): tell unconfirmed customers to confirm, above the greeting.
+      (pending ? '<p class="booked-callout"><strong>' + T.bookedCallout.map(esc).join('<br>') + '</strong><span>' + esc(T.bookedCalloutSub) + '</span></p>' : '') +
+      '<p class="eyebrow">' + esc(st.eyebrow) + '</p>' +
       '<h1>' + (s.first ? esc(s.first) + ', ' + esc(lowerFirst(headline)) : esc(headline)) + '</h1>' +
       '<p>' + esc(fill(st.body[s.service], rep)) + '</p>' +
       (svc.scope ? '<p class="custom-scope">' + esc(svc.scope) + '</p>' : '') +

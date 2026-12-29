@@ -26,3 +26,7 @@
 .preview-bar .brand{flex-direction:column;align-items:center;text-align:center;gap:8px}
 .brand-logo,.preview-bar .brand-logo{height:auto;width:180px;border-radius:8px}
 @media(max-width:640px){.preview-bar{align-items:center}.preview-bar .brand{flex-direction:column;align-items:center}.brand-logo,.preview-bar .brand-logo{width:160px;height:auto}}
+.booked-callout{margin:0 auto 22px;max-width:460px;padding:14px 16px;background:#fdf3dc;border:1px solid #c9ad71;border-radius:10px;color:#17251d}.booked-callout strong{display:block;font-size:16px;letter-spacing:1px;text-transform:uppercase}.booked-callout span{display:block;font-size:15px;color:#4d4a3d;margin-top:4px}
+.reminder-hero>.booked-callout{color:#17251d;max-width:460px;margin:0 auto 22px}.reminder-hero>.booked-callout span{color:#4d4a3d}
+.reminder-hero>p.booked-callout{color:#17251d}
+@media(max-width:360px){.booked-callout strong{letter-spacing:.3px;font-size:15px}}

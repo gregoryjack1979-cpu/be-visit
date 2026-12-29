@@ -49,6 +49,9 @@ window.BE_CONTENT = {
       conceptNote: 'Concept: a wall removed to make room for a freestanding tub. The dashed line marks the former wall. '
     }
   },
+  // Shown above the greeting until the customer confirms (Jack, 30 Dec).
+  bookedCallout: ['You’re booked now.', 'Please confirm below\u00a0👇'],
+  bookedCalloutSub: 'Don’t let anyone else take your spot.',
   // Blank or unknown service from the portal shows the full remodel page (Marvin's choice).
   defaultService: 'full',
   stages: {
