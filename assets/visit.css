@@ -19,3 +19,4 @@
 .brand-logo{display:block;height:72px;width:auto;border-radius:6px;flex-shrink:0}
 .brand-sub small{margin-top:0}
 @media(max-width:640px){.preview-bar .brand{flex-direction:row;align-items:center}.brand-logo{height:60px}.brand-sub small{font-size:12px}}
+.reminder-hero .hero-video-link{margin:0;font-size:15px}.hero-video-link a{color:#19587a}

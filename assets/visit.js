@@ -119,7 +119,8 @@
       '<h1>' + (s.first ? esc(s.first) + ', ' + esc(lowerFirst(headline)) : esc(headline)) + '</h1>' +
       '<p>' + esc(fill(st.body[s.service], rep)) + '</p>' +
       (svc.scope ? '<p class="custom-scope">' + esc(svc.scope) + '</p>' : '') +
-      '</header>';
+      // Jack (30 Dec): the welcome-video link sits here and again at the bottom.
+      '<p class="hero-video-link"><a href="' + esc(C.videoPageUrl) + '" target="_blank" rel="noopener">Watch ' + esc(presenter) + '’s welcome video</a></p></header>';
 
     // Jack (30 Dec): show the service's concept photo on every page, not only Day 1.
     {
