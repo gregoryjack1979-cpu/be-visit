@@ -20,3 +20,9 @@
 .brand-sub small{margin-top:0}
 @media(max-width:640px){.preview-bar .brand{flex-direction:row;align-items:center}.brand-logo{height:60px}.brand-sub small{font-size:12px}}
 .reminder-hero .hero-video-link{margin:0;font-size:15px}.hero-video-link a{color:#19587a}
+.brand-logo{height:78px}.page-footer .footer-site{margin-top:22px}.page-footer .footer-site a{margin:0}@media(max-width:640px){.brand-logo{height:66px}}
+/* Jack (30 Dec): full static logo, centered, not a link. */
+.preview-bar{justify-content:center}
+.preview-bar .brand{flex-direction:column;align-items:center;text-align:center;gap:8px}
+.brand-logo,.preview-bar .brand-logo{height:auto;width:180px;border-radius:8px}
+@media(max-width:640px){.preview-bar{align-items:center}.preview-bar .brand{flex-direction:column;align-items:center}.brand-logo,.preview-bar .brand-logo{width:160px;height:auto}}
