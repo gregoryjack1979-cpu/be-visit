@@ -21,26 +21,27 @@
   function clean(v, max) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''; }
   function fill(text, rep) {
     var out = String(text).split('{rep}').join(rep);
-    // "our team" at the start of a sentence needs a capital letter.
-    return out.replace(/(^|[.!?]\s+)our team/g, '$1Our team');
+    // "our team" / "your manager" at the start of a sentence needs a capital letter.
+    return out.replace(/(^|[.!?]\s+)(our team|your manager)/g, function (m, a, w) { return a + w.charAt(0).toUpperCase() + w.slice(1); });
   }
   function prettyPhone(e164) {
     var m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(e164);
     return m ? '(' + m[1] + ') ' + m[2] + '-' + m[3] : e164;
   }
   // Jack (30 Dec): on the 3-hours page, put the salesperson's face and direct line first.
-  function repCard(s, Rep) {
-    var photo = C.repPhotos && C.repPhotos[Rep];
-    var title = C.repTitles && C.repTitles[Rep] ? C.repTitles[Rep] : 'Bathroom Excellence';
+  function repCard(s, rep, Rep) {
+    var realName = s.rep.charAt(0).toUpperCase() + s.rep.slice(1);
+    var photo = C.repPhotos && C.repPhotos[realName];
+    var title = C.managerWording ? 'Bathroom Excellence' : C.repTitles && C.repTitles[Rep] ? C.repTitles[Rep] : 'Bathroom Excellence';
     return '<section class="rep-card" aria-label="' + esc(Rep) + '’s direct line">' +
       '<p class="rep-banner">' + esc(C.repCardBanner) + '</p>' +
       '<div class="rep-id">' +
         (photo ? '<img class="rep-photo" src="' + esc(photo) + '" alt="' + esc(Rep) + '" width="88" height="88">'
-               : '<span class="rep-initial" aria-hidden="true">' + esc(Rep.charAt(0)) + '</span>') +
+               : '<span class="rep-initial" aria-hidden="true">' + (C.managerWording ? '<svg viewBox="0 0 24 24" width="44" height="44" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.6-4.6 4-7.3 8.5-7.3s7.9 2.7 8.5 7.3z"/></svg>' : esc(Rep.charAt(0))) + '</span>') +
         '<div><strong>' + esc(Rep) + '</strong><span>' + esc(title) + '</span></div></div>' +
       '<p class="rep-line">' + esc(Rep) + '’s direct line: <a href="tel:' + esc(s.repPhone) + '">' + esc(prettyPhone(s.repPhone)) + '</a></p>' +
-      '<div class="rep-actions"><a class="primary" href="tel:' + esc(s.repPhone) + '">Call ' + esc(Rep) + '</a>' +
-        '<a class="secondary" href="sms:' + esc(s.repPhone) + '">Text ' + esc(Rep) + '</a></div></section>';
+      '<div class="rep-actions"><a class="primary" href="tel:' + esc(s.repPhone) + '">Call ' + esc(rep) + '</a>' +
+        '<a class="secondary" href="sms:' + esc(s.repPhone) + '">Text ' + esc(rep) + '</a></div></section>';
   }
   function lowerFirst(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
   function phoneLink() { return '<a href="' + esc(C.officePhoneHref) + '">' + esc(C.officePhone) + '</a>'; }
@@ -142,20 +143,22 @@
     if (s.status === 'cancelled' || s.status === 'completed' || s.status === 'expired') return statusPage(s.status, message);
     var t = when(s.start, s.tz) || (s.dateText && s.timeText ? { date: s.dateText, time: s.timeText } : null);
     if (!t) return statusPage('error');
-    var rep = s.rep, Rep = rep.charAt(0).toUpperCase() + rep.slice(1);
+    var rep = C.managerWording ? 'your manager' : s.rep, Rep = rep.charAt(0).toUpperCase() + rep.slice(1);
     var day1 = s.stage === 'day-1';
     var pending = s.status === 'pending';
     var confirmed = s.status === 'confirmed';
     var headline = fill(st.headline[s.service], rep);
     var price = s.price || svc.price;
     var presenter = C.videoPresenter;
+    var mgr = !!C.managerWording;
+    var watchText = mgr ? 'Watch the welcome video' : 'Watch ' + presenter + '’s welcome video';
 
     document.title = svc.label + ' | Your appointment | Bathroom Excellence';
     document.getElementById('brand-service').textContent = svc.label;
     app.className = 'reminder-page stage-' + s.stage;
 
     var html = '';
-    if (s.stage === '3-hours' && s.repPhone && rep !== 'our team') html += repCard(s, Rep);
+    if (s.stage === '3-hours' && s.repPhone && s.rep !== 'our team') html += repCard(s, rep, Rep);
     html += '<header class="reminder-hero">' +
       // Jack (30 Dec): tell unconfirmed customers to confirm, above the greeting.
       (pending ? '<p class="booked-callout"><strong>' + T.bookedCallout.map(esc).join('<br>') + '</strong><span>' + esc(T.bookedCalloutSub) + '</span></p>' : '') +
@@ -164,7 +167,7 @@
       '<p>' + esc(fill(st.body[s.service], rep)) + '</p>' +
       (svc.scope ? '<p class="custom-scope">' + esc(svc.scope) + '</p>' : '') +
       // Jack (30 Dec): the welcome-video link sits here and again at the bottom.
-      '<p class="hero-video-link"><a href="' + esc(C.videoPageUrl) + '" target="_blank" rel="noopener">Watch ' + esc(presenter) + '’s welcome video</a></p></header>';
+      '<p class="hero-video-link"><a href="' + esc(C.videoPageUrl) + '" target="_blank" rel="noopener">' + esc(watchText) + '</a></p></header>';
 
     // Jack (30 Dec): show the service's concept photo on every page, not only Day 1.
     {
@@ -177,19 +180,19 @@
       '<span>Starting at ' + money(price) + '</span></strong><small>Final price depends on your project and selections.</small></section>';
 
     if (day1) {
-      var sameRep = rep === presenter;
+      var sameRep = !mgr && rep === presenter;
       var isMp4 = /\.(mp4|m4v|mov)(\?|#|$)/i.test(s.video);
       var poster = s.video === C.fallbackVideoUrl ? C.fallbackVideoPoster : '';
       // Without a poster, iPhone shows a blank box until play; #t=0.1 makes it paint the first frame.
       var src = poster || s.video.indexOf('#') >= 0 ? s.video : s.video + '#t=0.1';
       html += '<section class="video-section" aria-labelledby="welcome-video-title"><div class="section-heading">' +
-        '<p class="eyebrow">' + (sameRep ? 'MEET YOUR SALES MANAGER' : 'MEET OUR SALES MANAGER') + '</p>' +
-        '<h2 id="welcome-video-title">' + (sameRep ? 'A quick welcome from ' + esc(presenter) + '.' : 'A quick welcome from ' + esc(presenter) + ', our sales manager.') + '</h2>' +
-        '<p>' + (sameRep ? 'Meet the person you’ll be visiting with and hear a little about pricing before you confirm.' : 'Hear a little about pricing before you confirm.') + '</p></div>' +
+        '<p class="eyebrow">' + (mgr ? 'MEET YOUR MANAGER' : sameRep ? 'MEET YOUR SALES MANAGER' : 'MEET OUR SALES MANAGER') + '</p>' +
+        '<h2 id="welcome-video-title">' + (mgr ? 'A short welcome video from the manager you’ll be meeting with.' : sameRep ? 'A quick welcome from ' + esc(presenter) + '.' : 'A quick welcome from ' + esc(presenter) + ', our sales manager.') + '</h2>' +
+        '<p>' + (sameRep || mgr ? 'Meet the person you’ll be visiting with and hear a little about pricing before you confirm.' : 'Hear a little about pricing before you confirm.') + '</p></div>' +
         (isMp4
-          ? '<video controls playsinline preload="metadata"' + (poster ? ' poster="' + esc(poster) + '"' : '') + ' aria-label="' + esc(presenter) + '’s welcome and pricing video"><source src="' + esc(src) + '" type="video/mp4">Your browser cannot play this video.</video>'
-          : '<p><a class="primary" href="' + esc(s.video) + '" target="_blank" rel="noopener">Watch ' + esc(presenter) + '’s welcome video</a></p>') +
-        '<p class="video-fallback"><a href="' + esc(C.videoPageUrl) + '" target="_blank" rel="noopener">Open ' + esc(presenter) + '’s welcome video</a></p></section>';
+          ? '<video controls playsinline preload="metadata"' + (poster ? ' poster="' + esc(poster) + '"' : '') + ' aria-label="' + (mgr ? 'Welcome and pricing video' : esc(presenter) + '’s welcome and pricing video') + '"><source src="' + esc(src) + '" type="video/mp4">Your browser cannot play this video.</video>'
+          : '<p><a class="primary" href="' + esc(s.video) + '" target="_blank" rel="noopener">' + esc(watchText) + '</a></p>') +
+        '<p class="video-fallback"><a href="' + esc(C.videoPageUrl) + '" target="_blank" rel="noopener">' + (mgr ? 'Open the welcome video' : 'Open ' + esc(presenter) + '’s welcome video') + '</a></p></section>';
     }
 
     html += '<aside class="fun-fact"><p class="eyebrow">TODAY’S LITTLE FUN FACT</p><p>' + esc(st.fact) + '</p>' +
@@ -227,7 +230,7 @@
         '<p class="action-message" id="appointment-feedback" role="status" hidden></p>';
     }
     html += '</section>';
-    html += '<p class="video-shortcut"><a href="' + esc(C.videoPageUrl) + '" target="_blank" rel="noopener">Watch ' + esc(presenter) + '’s welcome video</a></p>';
+    html += '<p class="video-shortcut"><a href="' + esc(C.videoPageUrl) + '" target="_blank" rel="noopener">' + esc(watchText) + '</a></p>';
     app.innerHTML = html;
     if (message) say(message);
   }

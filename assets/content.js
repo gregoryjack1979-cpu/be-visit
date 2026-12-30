@@ -10,6 +10,9 @@ window.BE_CONFIG = {
   privacyUrl: 'https://gregoryjack1979-cpu.github.io/Bathroom-Excellence-Form-/privacy.html',
   // Jack's welcome video is used for every booking for now (Marvin's choice).
   videoPresenter: 'Jack',
+  // Jack/Marvin (30 Dec): customers see "your manager", never the salesperson's name.
+  // false = old behaviour with the rep's first name.
+  managerWording: true,
   fallbackVideoUrl: 'https://vid.cdn-website.com/1a4563b4/videos/67d4f687-c4b1-45bc-bc52-1255e00e13dc_bull-park-video-v.mp4',
   fallbackVideoPoster: 'https://irp.cdn-website.com/1a4563b4/dms3rep/multi/67d4f687-c4b1-45bc-bc52-1255e00e13dc_bull-park-video.v2.0000000.jpg',
   videoPageUrl: 'https://www.bathroomexcellence.com/ballpark-video',
