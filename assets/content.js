@@ -14,6 +14,11 @@ window.BE_CONFIG = {
   fallbackVideoPoster: 'https://irp.cdn-website.com/1a4563b4/dms3rep/multi/67d4f687-c4b1-45bc-bc52-1255e00e13dc_bull-park-video.v2.0000000.jpg',
   videoPageUrl: 'https://www.bathroomexcellence.com/ballpark-video',
   repTitles: { Jack: 'Sales Manager' },
+  // Real photos only (never AI images of real people). Empty = round initial.
+  // Add e.g. Jack: '../assets/rep-jack.jpg' once his photo is in assets/.
+  repPhotos: {},
+  // 3-hours page rep card (Jack, 30 Dec). Shown only when the portal sends rep_phone.
+  repCardBanner: 'See you in 3 hours! 👋',
   // Sample pages at /a/#preview/<service>/<stage>[/<status>] for team review.
   // Set to false before customers get links.
   allowPreview: false

@@ -24,6 +24,24 @@
     // "our team" at the start of a sentence needs a capital letter.
     return out.replace(/(^|[.!?]\s+)our team/g, '$1Our team');
   }
+  function prettyPhone(e164) {
+    var m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(e164);
+    return m ? '(' + m[1] + ') ' + m[2] + '-' + m[3] : e164;
+  }
+  // Jack (30 Dec): on the 3-hours page, put the salesperson's face and direct line first.
+  function repCard(s, Rep) {
+    var photo = C.repPhotos && C.repPhotos[Rep];
+    var title = C.repTitles && C.repTitles[Rep] ? C.repTitles[Rep] : 'Bathroom Excellence';
+    return '<section class="rep-card" aria-label="' + esc(Rep) + '’s direct line">' +
+      '<p class="rep-banner">' + esc(C.repCardBanner) + '</p>' +
+      '<div class="rep-id">' +
+        (photo ? '<img class="rep-photo" src="' + esc(photo) + '" alt="' + esc(Rep) + '" width="88" height="88">'
+               : '<span class="rep-initial" aria-hidden="true">' + esc(Rep.charAt(0)) + '</span>') +
+        '<div><strong>' + esc(Rep) + '</strong><span>' + esc(title) + '</span></div></div>' +
+      '<p class="rep-line">' + esc(Rep) + '’s direct line: <a href="tel:' + esc(s.repPhone) + '">' + esc(prettyPhone(s.repPhone)) + '</a></p>' +
+      '<div class="rep-actions"><a class="primary" href="tel:' + esc(s.repPhone) + '">Call ' + esc(Rep) + '</a>' +
+        '<a class="secondary" href="sms:' + esc(s.repPhone) + '">Text ' + esc(Rep) + '</a></div></section>';
+  }
   function lowerFirst(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
   function phoneLink() { return '<a href="' + esc(C.officePhoneHref) + '">' + esc(C.officePhone) + '</a>'; }
 
@@ -88,6 +106,7 @@
       rep: clean(a.rep_first_name, 30) || 'our team',
       status: status,
       revision: a.revision,
+      repPhone: /^\+[1-9]\d{7,14}$/.test(clean(a.rep_phone, 20)) ? clean(a.rep_phone, 20) : '',
       video: safeVideo(a.video_url) || C.fallbackVideoUrl,
       price: isFinite(price) && price > 0 ? price : null,
       address: clean(a.address_line, 120),
@@ -136,6 +155,7 @@
     app.className = 'reminder-page stage-' + s.stage;
 
     var html = '';
+    if (s.stage === '3-hours' && s.repPhone && rep !== 'our team') html += repCard(s, Rep);
     html += '<header class="reminder-hero">' +
       // Jack (30 Dec): tell unconfirmed customers to confirm, above the greeting.
       (pending ? '<p class="booked-callout"><strong>' + T.bookedCallout.map(esc).join('<br>') + '</strong><span>' + esc(T.bookedCalloutSub) + '</span></p>' : '') +
