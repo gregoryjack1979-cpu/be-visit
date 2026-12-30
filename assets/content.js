@@ -16,7 +16,7 @@ window.BE_CONFIG = {
   repTitles: { Jack: 'Sales Manager' },
   // Sample pages at /a/#preview/<service>/<stage>[/<status>] for team review.
   // Set to false before customers get links.
-  allowPreview: true
+  allowPreview: false
 };
 
 window.BE_CONTENT = {
