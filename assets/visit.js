@@ -53,16 +53,37 @@
 
   // Turn the portal's answer into what the page needs. Service always comes from
   // the portal, never from the link.
+  // Portal GET (flat): {state:'ok', revision, confirmed, first_name, rep_first_name, service,
+  // address_line, city, price_from, date, time, start, tz}. POST replies wrap it in {appointment}.
+  function deriveStatus(a) {
+    var st = clean(a.status, 30);
+    if (st) return st;
+    var state = clean(a.state, 30);
+    if (state && state !== 'ok') return state;
+    return a.confirmed === true ? 'confirmed' : 'pending';
+  }
+  function deriveStage(a, status, start) {
+    if (STAGES.indexOf(a.stage) >= 0) return a.stage;
+    if (status === 'pending') return 'day-1';
+    var hours = (new Date(start).getTime() - Date.now()) / 36e5;
+    if (hours <= 3) return '3-hours';
+    if (hours <= 24) return '24-hours';
+    return 'day-2';
+  }
   function normalize(a) {
     a = a || {};
-    var status = clean(a.status, 30);
-    var stage = STAGES.indexOf(a.stage) >= 0 ? a.stage : (status === 'pending' ? 'day-1' : 'day-2');
+    if (a.appointment && typeof a.appointment === 'object') a = a.appointment;
+    var status = deriveStatus(a);
+    var start = clean(a.appt_start_iso || a.start, 40);
+    var stage = deriveStage(a, status, start);
     var price = Number(a.price_from);
     return {
       first: clean(a.first_name, 40),
       service: T.services[a.service] ? a.service : T.defaultService,
       stage: stage,
-      start: clean(a.appt_start_iso, 40),
+      start: start,
+      dateText: clean(a.date, 60),
+      timeText: clean(a.time, 40),
       tz: clean(a.tz, 60),
       rep: clean(a.rep_first_name, 30) || 'our team',
       status: status,
@@ -100,8 +121,8 @@
   function render(message) {
     var s = state, svc = T.services[s.service], st = T.stages[s.stage];
     if (s.status === 'cancelled' || s.status === 'completed' || s.status === 'expired') return statusPage(s.status, message);
-    var t = when(s.start, s.tz);
-    if (!t) return statusPage('expired');
+    var t = when(s.start, s.tz) || (s.dateText && s.timeText ? { date: s.dateText, time: s.timeText } : null);
+    if (!t) return statusPage('error');
     var rep = s.rep, Rep = rep.charAt(0).toUpperCase() + rep.slice(1);
     var day1 = s.stage === 'day-1';
     var pending = s.status === 'pending';
@@ -245,8 +266,11 @@
     call.then(function (r) {
       if (r.status === 200) {
         var d = r.data && typeof r.data === 'object' ? r.data : {};
-        if (d.status && d.service) { state = normalize(d); }
-        else state.status = { confirm: 'confirmed', 'reschedule-request': 'reschedule_pending', cancel: 'cancelled' }[action];
+        var ap = d.appointment && typeof d.appointment === 'object' ? d.appointment : d;
+        var expected = { confirm: 'confirmed', 'reschedule-request': 'reschedule_pending', cancel: 'cancelled' }[action];
+        if (ap.service && (ap.start || ap.appt_start_iso)) state = normalize(ap);
+        // A 200 means the portal saved it; never leave the page showing the old state.
+        if (state.status === 'pending' || state.status === 'confirmed' && action !== 'confirm') state.status = expected;
         busy = false;
         render(m.ok() + (preview ? ' (Preview: nothing was changed.)' : ''));
         return;
